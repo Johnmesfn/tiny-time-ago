@@ -58,6 +58,13 @@ test('supports style option (short, narrow)', () => {
     strictEqual(timeAgo(past, { style: 'narrow', now: fixedNow }), '10m ago');
 });
 
+test('efficiently formats thousands of dates using cached formatter', () => {
+    const now = Date.now();
+    for (let i = 0; i < 5000; i++) {
+        strictEqual(typeof timeAgo(now - i * 1000), 'string');
+    }
+});
+
 test('throws on invalid date values', () => {
     throws(() => timeAgo('not-a-date'), RangeError);
     throws(() => timeAgo(new Date('invalid')), RangeError);

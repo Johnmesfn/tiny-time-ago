@@ -23,6 +23,25 @@ const CUTOFFS: { max: number; unit: TimeAgoUnit; divisor: number }[] = [
     { max: Infinity, unit: 'year', divisor: 31536000 },
 ];
 
+const MAX_CACHE_SIZE = 100;
+const formatterCache = new Map<string, Intl.RelativeTimeFormat>();
+
+function getFormatter(locale: string, options: Intl.RelativeTimeFormatOptions): Intl.RelativeTimeFormat {
+    const key = `${locale}:${options.numeric ?? 'auto'}:${options.style ?? 'long'}:${options.localeMatcher ?? 'best fit'}`;
+    let rtf = formatterCache.get(key);
+    if (!rtf) {
+        if (formatterCache.size >= MAX_CACHE_SIZE) {
+            const firstKey = formatterCache.keys().next().value;
+            if (firstKey !== undefined) {
+                formatterCache.delete(firstKey);
+            }
+        }
+        rtf = new Intl.RelativeTimeFormat(locale, options);
+        formatterCache.set(key, rtf);
+    }
+    return rtf;
+}
+
 /**
  * Format a past or future date/timestamp into human-readable relative time (e.g. "5 minutes ago", "in 2 days").
  * Zero-dependency, backed by native `Intl.RelativeTimeFormat`.
@@ -73,7 +92,7 @@ export function timeAgo(
 
     const deltaSeconds = Math.round((timeMs - nowMs) / 1000);
     const absSeconds = Math.abs(deltaSeconds);
-    const rtf = new Intl.RelativeTimeFormat(locale, rtfOptions);
+    const rtf = getFormatter(locale, rtfOptions);
 
     for (const { max, unit, divisor } of CUTOFFS) {
         if (absSeconds < max) {
