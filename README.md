@@ -1,5 +1,9 @@
 # @johnmesfn/tiny-time-ago
 
+[![CI](https://github.com/Johnmesfn/tiny-time-ago/actions/workflows/ci.yml/badge.svg)](https://github.com/Johnmesfn/tiny-time-ago/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@johnmesfn/tiny-time-ago.svg)](https://www.npmjs.com/package/@johnmesfn/tiny-time-ago)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
 A tiny, zero-dependency relative time formatter using native browser and Node.js `Intl.RelativeTimeFormat` APIs.
 
 ## Highlights
